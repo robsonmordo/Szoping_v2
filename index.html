@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SZOPING</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== EKRAN 1: FOLDERY (DNI) ==================== -->
+    <section id="view-folders" class="view active">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <div class="app-logo">
+            <img src="icon.png" alt="SZOPING" class="app-logo-img">
+          </div>
+          <div class="title-block">
+            <h1 class="app-title">SZOPING</h1>
+            <p class="app-subtitle" id="folders-summary">Twoje listy zakupów</p>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <button id="btn-import-open" class="icon-btn" title="Odbierz / Wklej listę" aria-label="Odbierz listę">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+          <button id="btn-github-open" class="icon-btn sync-btn" title="Synchronizacja GitHub" aria-label="Synchronizacja GitHub">
+            <svg class="cloud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            </svg>
+            <span id="sync-status-dot" class="sync-dot"></span>
+          </button>
+          <button id="btn-theme" class="icon-btn" title="Zmień motyw" aria-label="Zmień motyw">
+            <svg id="icon-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="icon-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Pasek szybkiej synchronizacji (widoczny gdy GitHub jest skonfigurowany) -->
+      <div id="sync-banner" class="sync-banner" style="display:none;">
+        <div class="sync-banner-info">
+          <span class="sync-banner-dot" id="sync-banner-dot"></span>
+          <span id="sync-banner-text">GitHub połączony</span>
+        </div>
+        <button type="button" id="btn-quick-sync" class="sync-banner-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Synchronizuj</span>
+        </button>
+      </div>
+
+      <main class="scroll-content" id="folders-list-container">
+        <!-- Dynamiczna lista folderów -->
+      </main>
+
+      <button id="btn-add-folder" class="fab" aria-label="Dodaj nowy dzień zakupów">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Nowy dzień</span>
+      </button>
+    </section>
+
+    <!-- ==================== EKRAN 2: WNĘTRZE FOLDERU (SKLEPY + PRODUKTY) ==================== -->
+    <section id="view-detail" class="view">
+      <header class="top-bar detail-bar">
+        <div class="top-bar-left">
+          <button id="btn-back" class="icon-btn" aria-label="Wróć do folderów">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="detail-title-wrap">
+            <h2 class="detail-title" id="detail-folder-name">Zakupy</h2>
+            <p class="detail-meta" id="detail-folder-meta">0/0 w koszyku</p>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <button id="btn-detail-sync" class="icon-btn" title="Synchronizuj z GitHub" aria-label="Synchronizuj" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+          <button id="btn-detail-share" class="icon-btn" title="Udostępnij ten dzień" aria-label="Udostępnij">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+          <button id="btn-wakelock" class="icon-btn" title="Nie wygaszaj ekranu w sklepie" aria-label="Nie wygaszaj ekranu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+            </svg>
+          </button>
+          <button id="btn-folder-options" class="icon-btn" title="Opcje listy" aria-label="Opcje listy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="1.5"></circle>
+              <circle cx="12" cy="12" r="1.5"></circle>
+              <circle cx="12" cy="19" r="1.5"></circle>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Pasek zakładek sklepów -->
+      <div class="store-tabs-wrapper">
+        <div class="store-tabs" id="store-tabs"></div>
+      </div>
+
+      <!-- Pasek postępu aktualnego sklepu -->
+      <div class="store-progress-bar-wrap" id="store-progress-wrap" style="display:none;">
+        <div class="store-progress-info">
+          <span id="active-store-label">Sklep</span>
+          <div class="store-progress-actions">
+            <span id="active-store-counter" class="counter-pill">0 / 0</span>
+            <button id="btn-delete-store" class="text-danger-btn" title="Usuń zakładkę sklepu">Usuń sklep</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="active-store-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Lista produktów -->
+      <main class="scroll-content items-scroll" id="items-list-container"></main>
+
+      <!-- Dolny pasek wpisywania produktu (pod kciuk) -->
+      <form id="add-item-form" class="bottom-input-bar" autocomplete="off">
+        <input
+          type="text"
+          id="input-item-name"
+          class="item-input"
+          placeholder="Wpisz produkt (np. Mleko)..."
+          enterkeyhint="done"
+          maxlength="120"
+        >
+        <button type="submit" id="btn-add-item" class="add-item-submit" aria-label="Dodaj produkt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: NOWY / EDYTUJ FOLDER ==================== -->
+  <div id="modal-folder" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3 id="modal-folder-title">Nowy dzień zakupów</h3>
+        <button class="modal-close" data-close-modal="modal-folder" aria-label="Zamknij">&times;</button>
+      </div>
+      <form id="form-folder" class="modal-body">
+        <input type="hidden" id="folder-edit-id">
+        <label class="field-label" for="input-folder-date">Data zakupów</label>
+        <input type="date" id="input-folder-date" class="field-input">
+
+        <label class="field-label" for="input-folder-name">Nazwa folderu</label>
+        <input type="text" id="input-folder-name" class="field-input" placeholder="np. Zakupy Sobota, Na weekend..." maxlength="60">
+
+        <div class="quick-chips" id="quick-folder-names">
+          <button type="button" class="chip" data-preset="Dzisiaj">Dzisiaj</button>
+          <button type="button" class="chip" data-preset="Jutro">Jutro</button>
+          <button type="button" class="chip" data-preset="Zakupy na weekend">Na weekend</button>
+          <button type="button" class="chip" data-preset="Duże zakupy">Duże zakupy</button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-folder">Anuluj</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-folder">Utwórz folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WYBÓR SKLEPU ==================== -->
+  <div id="modal-store" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3>Wybierz sklep</h3>
+        <button class="modal-close" data-close-modal="modal-store" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body store-picker-body">
+        <input type="search" id="input-store-search" class="field-input search-input" placeholder="Szukaj sklepu (np. Lidl, Action, Dino)...">
+        <div id="store-grid" class="store-grid"></div>
+        <div id="custom-store-box" class="custom-store-box" style="display:none;">
+          <label class="field-label" for="input-custom-store-name">Nazwa własnego sklepu</label>
+          <div class="custom-store-row">
+            <input type="text" id="input-custom-store-name" class="field-input" placeholder="np. Warzywniak, Targ, OBI..." maxlength="40">
+            <button type="button" id="btn-confirm-custom-store" class="btn btn-primary">Dodaj</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: UDOSTĘPNIJ DZIEŃ ==================== -->
+  <div id="modal-share" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3>Udostępnij listę</h3>
+        <button class="modal-close" data-close-modal="modal-share" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text" id="share-folder-subtitle">Wyślij ten dzień drugiej osobie z apką SZOPING.</p>
+
+        <!-- Szybkie wysłanie na GitHub jeśli skonfigurowany -->
+        <div id="share-github-card" class="share-gh-card" style="display:none;">
+          <div>
+            <div class="share-gh-title">Wspólna chmura GitHub</div>
+            <div class="share-gh-desc">Wyślij od razu na wspólne repozytorium — druga osoba kliknie „Synchronizuj”.</div>
+          </div>
+          <button type="button" id="btn-share-push-github" class="btn btn-blue btn-sm">Wyślij na GitHub</button>
+        </div>
+
+        <label class="option-row switch-row" style="margin-bottom:10px;">
+          <div>
+            <div class="option-title">Dołącz kod importu SZOPING</div>
+            <div class="option-desc">Druga osoba wklei wiadomość w apce i od razu dostanie zakładki sklepów</div>
+          </div>
+          <input type="checkbox" id="toggle-share-code" class="toggle-input" checked>
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label class="field-label" for="share-preview-text">Podgląd wiadomości (Messenger / WhatsApp / SMS)</label>
+        <textarea id="share-preview-text" class="field-textarea" rows="6" readonly></textarea>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-share-copy">Kopiuj tekst</button>
+          <button type="button" class="btn btn-primary" id="btn-share-native">Wyślij...</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ODBIERZ / IMPORTUJ LISTĘ ==================== -->
+  <div id="modal-import" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3>Odbierz listę zakupów</h3>
+        <button class="modal-close" data-close-modal="modal-import" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">Wklej tutaj całą wiadomość (z Messengera, WhatsAppa, SMS) lub sam kod <strong>[SZOPING:...]</strong> otrzymany od drugiej osoby.</p>
+        <textarea id="input-import-payload" class="field-textarea" rows="6" placeholder="Wklej otrzymaną wiadomość lub kod..."></textarea>
+
+        <!-- Widoczne gdy wykryto istniejący folder o tym samym ID -->
+        <div id="import-conflict-box" class="conflict-box" style="display:none;">
+          <p id="import-conflict-text">Masz już ten folder u siebie. Jak chcesz go wczytać?</p>
+          <div class="modal-footer" style="margin-top:10px;">
+            <button type="button" class="btn btn-secondary" id="btn-import-as-copy">Jako nowy dzień</button>
+            <button type="button" class="btn btn-primary" id="btn-import-merge">Scal ze swoją</button>
+          </div>
+        </div>
+
+        <div class="modal-footer" id="import-default-actions">
+          <button type="button" class="btn btn-secondary" id="btn-import-paste">Wklej ze schowka</button>
+          <button type="button" class="btn btn-primary" id="btn-import-confirm">Wczytaj listę</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHMURA GITHUB ==================== -->
+  <div id="modal-github" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3>Synchronizacja przez GitHub</h3>
+        <button class="modal-close" data-close-modal="modal-github" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="gh-status-card" class="gh-status-card">
+          <div class="gh-status-line">
+            <span class="gh-status-badge" id="gh-status-badge">Niepołączono</span>
+            <span class="gh-last-sync" id="gh-last-sync"></span>
+          </div>
+          <p class="gh-status-desc" id="gh-status-desc">Połącz oba telefony z jednym prywatnym repozytorium na GitHubie, aby wymieniać i scalać listy zakupów jednym kliknięciem.</p>
+          <div id="gh-connected-actions" class="gh-connected-actions" style="display:none;">
+            <button type="button" class="btn btn-primary" id="btn-gh-sync-now">Synchronizuj teraz</button>
+          </div>
+        </div>
+
+        <form id="form-github-config" autocomplete="off">
+          <label class="field-label" for="input-gh-owner">Nazwa użytkownika GitHub (np. jan-kowalski)</label>
+          <input type="text" id="input-gh-owner" class="field-input" placeholder="twój-nick-github" autocapitalize="none" autocorrect="off" spellcheck="false">
+
+          <label class="field-label" for="input-gh-repo">Nazwa prywatnego repozytorium (np. szoping-dane)</label>
+          <input type="text" id="input-gh-repo" class="field-input" placeholder="szoping-dane" autocapitalize="none" autocorrect="off" spellcheck="false">
+
+          <label class="field-label" for="input-gh-token">Token dostępu (Fine-grained PAT: Contents Read &amp; Write)</label>
+          <div class="password-row">
+            <input type="password" id="input-gh-token" class="field-input" placeholder="github_pat_..." autocapitalize="none" autocorrect="off" spellcheck="false">
+            <button type="button" id="btn-toggle-token" class="icon-btn" title="Pokaż/ukryj token" aria-label="Pokaż token">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <label class="field-label" for="input-gh-userlabel">Twój podpis (opcjonalnie, widoczny przy liście)</label>
+          <input type="text" id="input-gh-userlabel" class="field-input" placeholder="np. Robert" maxlength="30">
+
+          <label class="option-row switch-row" style="margin-top:12px;">
+            <div>
+              <div class="option-title">Auto-synchronizacja przy otwarciu</div>
+              <div class="option-desc">Automatycznie sprawdza nowe listy po uruchomieniu apki</div>
+            </div>
+            <input type="checkbox" id="toggle-gh-autosync" class="toggle-input" checked>
+            <span class="toggle-slider"></span>
+          </label>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-gh-disconnect">Odłącz</button>
+            <button type="submit" class="btn btn-blue" id="btn-gh-save">Zapisz i połącz</button>
+          </div>
+        </form>
+
+        <div class="gh-pair-section">
+          <div class="gh-pair-title">Szybkie parowanie 2. telefonu</div>
+          <p class="helper-text" style="margin-bottom:10px;">Zamiast przepisywać token ręcznie na drugim telefonie, skopiuj kod parowania i wklej go prywatnie na drugim urządzeniu.</p>
+          <div class="gh-pair-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gh-copy-pair">Kopiuj kod dla 2. osoby</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gh-paste-pair">Wklej kod parowania</button>
+          </div>
+          <div id="gh-paste-pair-box" style="display:none;margin-top:10px;">
+            <textarea id="input-gh-pair-code" class="field-textarea" rows="3" placeholder="Wklej kod [SZOPING-GH:...]"></textarea>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-gh-apply-pair" style="width:100%;margin-top:8px;">Zastosuj konfigurację i połącz</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: OPCJE LISTY ==================== -->
+  <div id="modal-options" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3>Opcje listy</h3>
+        <button class="modal-close" data-close-modal="modal-options" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body options-list">
+        <label class="option-row switch-row">
+          <div>
+            <div class="option-title">Zaznaczone na dół listy</div>
+            <div class="option-desc">Produkty w koszyku spadają niżej, żeby na górze było widać brakujące</div>
+          </div>
+          <input type="checkbox" id="toggle-sort-checked" class="toggle-input">
+          <span class="toggle-slider"></span>
+        </label>
+
+        <button type="button" class="option-btn" id="opt-share-current-folder">
+          <span>Udostępnij ten dzień drugiej osobie</span>
+        </button>
+
+        <button type="button" class="option-btn" id="opt-uncheck-store">
+          <span>Odznacz wszystko w tym sklepie</span>
+        </button>
+
+        <button type="button" class="option-btn danger" id="opt-clear-checked-store">
+          <span>Usuń zaznaczone (w koszyku) z tego sklepu</span>
+        </button>
+
+        <button type="button" class="option-btn" id="opt-edit-current-folder">
+          <span>Zmień nazwę lub datę tego folderu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: POTWIERDZENIE USUNIĘCIA ==================== -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet confirm-sheet">
+      <div class="modal-header">
+        <h3 id="confirm-title">Potwierdź</h3>
+        <button class="modal-close" data-close-modal="modal-confirm" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-message">Czy na pewno chcesz to usunąć?</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Anuluj</button>
+          <button type="button" class="btn btn-danger" id="btn-confirm-yes">Usuń</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast powiadomienia -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
